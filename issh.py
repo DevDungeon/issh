@@ -10,6 +10,8 @@ class ISSH:
 
     def __init__(self, screen):
         print('[*] Initializing ISSH')
+
+        self.screen = screen
         signal(SIGINT, self.shutdown)
         signal(SIGTERM, self.shutdown)
 
@@ -19,7 +21,6 @@ class ISSH:
         self.load_ssh_hosts()
         self.active_choice = 0
 
-        self.screen = screen
         self.screen.keypad(1)
         curses.curs_set(0)
         curses.noecho()
@@ -30,6 +31,7 @@ class ISSH:
         if not exists(self.ssh_config_path):
             curses.endwin()
             print('No SSH config file detected at ' + self.ssh_config_path + '. Aborting.')
+            self.screen.refresh()
             sys.exit(1)
 
     def load_ssh_hosts(self):
@@ -91,15 +93,15 @@ class ISSH:
                 elif char.upper() == 'H':  # Print help screen
                     self.print_help_screen()
                 elif char_ord == curses.ascii.LF or char.upper() == 'L' or char_ord == curses.KEY_RIGHT:  # Enter, L or Right
-                    # Choice has been selected already, exit the menu system
-                    break
+                    self.ssh_to_host()
             except Exception as e:
                 print('[-] Invalid keypress detected.')
                 print(e)
 
-        # After breaking out of loop, ssh to the active target
-        self.cleanup_curses()
+    def ssh_to_host(self):
+        curses.endwin()
         system(f"ssh {self.hosts[self.active_choice]}")
+        input('Press Enter to continue ...')  # Wait for a key press to display a potential error
 
     def cleanup_curses(self):
         self.screen.keypad(0)
@@ -108,10 +110,11 @@ class ISSH:
         curses.endwin()
 
     def shutdown(self):
-        self.cleanup_curses()
+        #self.cleanup_curses()  # double cleanup in curses.wrapper()
         sys.exit(0)
 
     def launch_editor(self):
+        curses.endwin()
         editor = environ.get('EDITOR')
         if editor is None:  # Default editors
             if sys.platform == 'win32':
