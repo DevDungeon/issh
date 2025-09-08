@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools >= 77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "issh"
+version = "1.4.1"
+description = "Improved SSH: TUI menu for connecting to SSH config hosts"
+readme = {file = "README.md", content-type = "text/markdown"}
+authors = [
+    {name = "DevDungeon", email = "nanodano@devdungeon.com"},
+]
+license = "GPL-3.0-only"
+dependencies = [
+    "windows-curses; sys_platform == 'win32'",
+]
+
+[project.scripts]
+issh = "issh:main"
+
+[project.urls]
+homepage = "https://github.com/DevDungeon/issh"
